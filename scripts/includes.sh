@@ -768,6 +768,13 @@ function init_env() {
         exit 1
     fi
 
+    get_env BACKUP_KEEP_FILES
+    BACKUP_KEEP_FILES="${BACKUP_KEEP_FILES:-"0"}"
+    if [[ ! "${BACKUP_KEEP_FILES}" =~ ^[0-9]+$ ]]; then
+        color red "BACKUP_KEEP_FILES must be a number of backups, e.g. 7, or 0 for no minimum"
+        exit 1
+    fi
+
     # ZIP_ENABLE
     get_env ZIP_ENABLE
     if [[ "${ZIP_ENABLE^^}" == "FALSE" ]]; then
@@ -830,6 +837,7 @@ function init_env() {
     color yellow "ZIP_TYPE: ${ZIP_TYPE}"
     color yellow "BACKUP_FILE_DATE_FORMAT: ${BACKUP_FILE_DATE_FORMAT} (example \"[filename].$(date +"${BACKUP_FILE_DATE_FORMAT}").zip\")"
     color yellow "BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS}"
+    color yellow "BACKUP_KEEP_FILES: ${BACKUP_KEEP_FILES}"
 
     color yellow "TIMEZONE: ${TIMEZONE}"
 

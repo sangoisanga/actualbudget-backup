@@ -2,6 +2,14 @@
 
 This fork, [sangoisanga/actualbudget-backup](https://github.com/sangoisanga/actualbudget-backup), adds these settings to [rodriguestiago0/actualbudget-backup](https://github.com/rodriguestiago0/actualbudget-backup). Its image is `ghcr.io/sangoisanga/actualbudget-backup` on the GitHub Container Registry.
 
+## `BACKUP_KEEP_FILES`
+
+The number of newest backups of each budget to keep on each destination, even when `BACKUP_KEEP_DAYS` would delete them. Default `0`, no minimum.
+
+With `BACKUP_KEEP_DAYS=7` and `BACKUP_KEEP_FILES=3`, backups older than 7 days are deleted, but the 3 newest of each budget always stay. This keeps history when scheduled backups stop for several days.
+
+If a destination cannot be listed, no backups are deleted from it and a warning is sent.
+
 ## Keeping in step with upstream
 
 The fork is a small stack of commits on top of upstream `main`. To take a new upstream release:

@@ -265,6 +265,24 @@ function upload() {
     done
 }
 
+function list_newest_backups() {
+    local SYNC_ID
+    local LISTING
+
+    if [[ "${BACKUP_KEEP_FILES}" -eq 0 ]]; then
+        return
+    fi
+
+    for SYNC_ID in "${ACTUAL_BUDGET_SYNC_ID_LIST[@]}"
+    do
+        # shellcheck disable=SC2086
+        LISTING="$(rclone ${RCLONE_GLOBAL_FLAG} lsf "$1" --max-depth 1 --files-only --include "backup.${SYNC_ID}.*.{zip,7z,tar}" --format tp --separator '|')" || return 1
+        if [[ -n "${LISTING}" ]]; then
+            sort -r <<< "${LISTING}" | head -n "${BACKUP_KEEP_FILES}" | cut -d '|' -f 2
+        fi
+    done
+}
+
 function clear_history() {
     if [[ "${FAILED_COUNT}" -gt 0 ]]; then
         color yellow "skip deleting old backup files because this backup had errors"
@@ -276,16 +294,32 @@ function clear_history() {
     fi
 
     local RETENTION_ERRORS=()
+    local NEWEST_BACKUPS
+    local NEWEST_BACKUP
+    local KEEP_FILTERS
     for RCLONE_REMOTE_X in "${RCLONE_REMOTE_LIST[@]}"
     do
         color blue "delete backup files older than ${BACKUP_KEEP_DAYS} days $(color yellow "[${RCLONE_REMOTE_X}]")"
+
+        if ! NEWEST_BACKUPS="$(list_newest_backups "${RCLONE_REMOTE_X}")"; then
+            color red "listing backup files failed, so none are deleted $(color yellow "[${RCLONE_REMOTE_X}]")"
+            RETENTION_ERRORS+=("${RCLONE_REMOTE_X}")
+            continue
+        fi
+
+        KEEP_FILTERS=()
+        for NEWEST_BACKUP in ${NEWEST_BACKUPS}
+        do
+            color yellow "keeping \"${NEWEST_BACKUP}\" because BACKUP_KEEP_FILES=${BACKUP_KEEP_FILES}"
+            KEEP_FILTERS+=(--filter "- /${NEWEST_BACKUP}")
+        done
 
         # one call that lists and deletes in the same folder, and only this
         # tool's backup files, so other files and subfolders are never
         # deleted; -v logs each deleted file
         # shellcheck disable=SC2086
         if ! rclone ${RCLONE_GLOBAL_FLAG} delete "${RCLONE_REMOTE_X}" --max-depth 1 \
-            --include 'backup.*.{zip,7z,tar}' --min-age "${BACKUP_KEEP_DAYS}d" -v; then
+            "${KEEP_FILTERS[@]}" --filter '+ backup.*.{zip,7z,tar}' --filter '- *' --min-age "${BACKUP_KEEP_DAYS}d" -v; then
             color red "deleting old backup files failed $(color yellow "[${RCLONE_REMOTE_X}]")"
             RETENTION_ERRORS+=("${RCLONE_REMOTE_X}")
         fi

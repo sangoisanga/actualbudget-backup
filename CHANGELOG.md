@@ -4,6 +4,10 @@ Changes this fork adds to upstream. Upstream changes are in its [releases](https
 
 ## Unreleased
 
+### Added
+
+- `BACKUP_KEEP_FILES` keeps the newest backups of each budget when old backups are deleted.
+
 ### Changed
 
 - The fork is now a patch stack on upstream 4eef27a. The old fork history is in the tag `archive/fork-2026-12-02`.
