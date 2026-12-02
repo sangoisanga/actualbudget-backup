@@ -76,8 +76,8 @@ RUN case "${TARGETARCH}" in \
 
 FROM base
 
-LABEL org.opencontainers.image.source="https://github.com/rodriguestiago0/actualbudget-backup" \
-  org.opencontainers.image.url="https://github.com/rodriguestiago0/actualbudget-backup" \
+LABEL org.opencontainers.image.source="https://github.com/sangoisanga/actualbudget-backup" \
+  org.opencontainers.image.url="https://github.com/sangoisanga/actualbudget-backup" \
   org.opencontainers.image.description="Back up Actual Budget to any rclone remote" \
   org.opencontainers.image.licenses="MIT"
 

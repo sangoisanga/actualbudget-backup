@@ -1,5 +1,7 @@
 # Actual Budget backup
 
+> **Fork:** this is [sangoisanga/actualbudget-backup](https://github.com/sangoisanga/actualbudget-backup), a fork of [rodriguestiago0/actualbudget-backup](https://github.com/rodriguestiago0/actualbudget-backup). Its image is `ghcr.io/sangoisanga/actualbudget-backup`. Use that name wherever the docs say `rodriguestiago0/actualbudget-backup`. The fork's extra settings are in [docs/fork.md](docs/fork.md).
+
 Backs up [Actual Budget](https://actualbudget.org) on a schedule to any storage [Rclone](https://rclone.org/) supports: S3, Backblaze B2, Google Drive, OneDrive, Dropbox, SFTP, a local folder and [many more](https://rclone.org/overview/).
 
 Budgets are downloaded with the official [Actual CLI](https://actualbudget.org/docs/api/cli/) and saved as zip files that Actual can import directly (without a `ZIP_PASSWORD`).
