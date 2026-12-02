@@ -14,6 +14,8 @@ To set additional remote destinations, use the environment variables `ACTUAL_BUD
 
 Note that if the serial number is not consecutive or the value is empty, the script will break parsing the environment variables for sync ids.
 
+API keys are budget-scoped. Set `ACTUAL_BUDGET_API_KEY_N` for each `ACTUAL_BUDGET_SYNC_ID_N`. The backup fails at startup when the number of keys and sync IDs is different.
+
 <br>
 
 #### Example
@@ -23,8 +25,11 @@ Note that if the serial number is not consecutive or the value is empty, the scr
 environment:
   # they have default values
   ACTUAL_BUDGET_SYNC_ID: 'random-guid'
+  ACTUAL_BUDGET_API_KEY: 'key'
   ACTUAL_BUDGET_SYNC_ID_1: 'random-guid-1'
+  ACTUAL_BUDGET_API_KEY_1: 'key-1'
   ACTUAL_BUDGET_SYNC_ID_2: 'random-guid-2'
+  ACTUAL_BUDGET_API_KEY_2: 'key-2'
   ACTUAL_BUDGET_SYNC_ID_4: 'random-guid-4'
 ...
 ```

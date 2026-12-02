@@ -20,6 +20,7 @@ function test() {
         --mount "type=bind,source=${TEST_CONFIG_DIR},target=/config" \
         -e "RCLONE_REMOTE_DIR=${REMOTE_DIR}" \
         -e "ACTUAL_BUDGET_SYNC_ID=budget-one" \
+        -e "ACTUAL_BUDGET_API_KEY=key-one" \
         "${DOCKER_IMAGE}" \
         backup | grep -c "rclone configuration information not found")
 

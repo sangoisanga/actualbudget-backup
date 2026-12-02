@@ -24,7 +24,7 @@ async function downloadBudget(syncId, options = {}) {
         syncId,
         e2ePassword: options.password || null,
         serverURL: initOptions.serverURL,
-        password: initOptions.password,
+        sessionToken: initOptions.sessionToken,
       },
       null,
       2,

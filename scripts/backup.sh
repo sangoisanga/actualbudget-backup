@@ -40,6 +40,10 @@ function download_actual_budget() {
         IFS=,
         echo "${ACTUAL_BUDGET_SYNC_ID_LIST[*]}"
     )"
+    API_KEYS="$(
+        IFS=,
+        echo "${ACTUAL_BUDGET_API_KEY_LIST[*]}"
+    )"
     E2E_PASSWORDS="$(
         IFS=,
         echo "${ACTUAL_BUDGET_E2E_PASSWORD_LIST[*]}"
@@ -47,14 +51,11 @@ function download_actual_budget() {
 
     export NODE_PATH=/app/node_modules
 
-    # Run Node with arguments instead of relying on environment variable export
-    if ! node "/app/download-actual-budget.js" \
+    if ! ACTUAL_API_KEYS="$API_KEYS" ACTUAL_E2E_PASSWORDS="$E2E_PASSWORDS" node "/app/download-actual-budget.js" \
         --syncIds="$SYNC_IDS" \
-        --e2ePasswords="$E2E_PASSWORDS" \
         --dataDir="$API_DOWNLOAD_PATH" \
         --destDir="$(pwd)/backup" \
         --serverURL="$ACTUAL_BUDGET_URL" \
-        --password="$ACTUAL_BUDGET_PASSWORD" \
         --now="$NOW"; then
         color red "download actual budget failed"
         return 1

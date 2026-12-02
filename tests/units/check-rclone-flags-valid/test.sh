@@ -19,6 +19,7 @@ function test() {
         -e "RCLONE_REMOTE_DIR=${REMOTE_DIR}" \
         -e "RCLONE_GLOBAL_FLAG=-v --non-existent" \
         -e "ACTUAL_BUDGET_SYNC_ID=budget-one" \
+        -e "ACTUAL_BUDGET_API_KEY=key-one" \
         "${DOCKER_IMAGE}" \
         backup | grep -c "illegal rclone global flags")
 
