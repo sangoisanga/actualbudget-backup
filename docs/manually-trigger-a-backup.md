@@ -15,7 +15,7 @@ docker run --rm \
   --name actualbudget-backup \
   --mount type=volume,source=actualbudget-rclone-data,target=/config/ \
   -e ACTUAL_BUDGET_URL='https://actual.example.com' \
-  -e ACTUAL_BUDGET_PASSWORD='' \
+  -e ACTUAL_BUDGET_API_KEY='' \
   -e ACTUAL_BUDGET_SYNC_ID='' \
   sangoisanga/actualbudget-backup:latest backup
 ```

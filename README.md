@@ -63,14 +63,14 @@ docker run -d \
   --name actualbudget_backup \
   --mount type=volume,source=actualbudget-rclone-data,target=/config/ \
   -e ACTUAL_BUDGET_URL='https://actual.example.com' \
-  -e ACTUAL_BUDGET_PASSWORD='' \
+  -e ACTUAL_BUDGET_API_KEY='' \
   -e ACTUAL_BUDGET_SYNC_ID='' \
   sangoisanga/actualbudget-backup:latest
 ```
 
 ## Environment Variables
 
-> **Note:** The container will run with no environment variables specified without error, however if you haven't set at least `ACTUAL_BUDGET_URL`, `ACTUAL_BUDGET_PASSWORD`, and `ACTUAL_BUDGET_SYNC_ID`, no backup will successfully happen.
+> **Note:** The backup fails at startup unless you set `ACTUAL_BUDGET_SYNC_ID` and one API key for each sync ID. Also set `ACTUAL_BUDGET_URL`.
 
 See [.env.example](.env.example) for a complete example covering supported settings.
 
@@ -78,9 +78,13 @@ See [.env.example](.env.example) for a complete example covering supported setti
 
 URL for the actual budget server, without a trailing `/`
 
-### ACTUAL_BUDGET_PASSWORD
+### ACTUAL_BUDGET_API_KEY
 
-Password for the actual budget server. If you're using the env file method, you will need to work out your own way to encode your password without breaking the env file.
+API key for the budget in `ACTUAL_BUDGET_SYNC_ID`. An API key works for one budget only. Set `ACTUAL_BUDGET_API_KEY_N` for each `ACTUAL_BUDGET_SYNC_ID_N`.
+
+To create a key, open the budget in Actual and go to `Settings > General > Security > API keys`. Select `Add key`, then copy the key. Actual shows the key only once. See the [Actual API docs](https://actualbudget.org/docs/api/#api-keys).
+
+API keys need `@actual-app/api` 26.2.0 or later. See [CHANGELOG](CHANGELOG.md) to migrate from `ACTUAL_BUDGET_PASSWORD`.
 
 ### ACTUAL_BUDGET_SYNC_ID
 
@@ -225,7 +229,7 @@ As an alternative to passing sensitive information via environment variables, `_
 
 ```shell
 docker run -d \
-  -e ACTUAL_BUDGET_PASSWORD_FILE=/run/secrets/actual-budget-password \
+  -e ACTUAL_BUDGET_API_KEY_FILE=/run/secrets/actual-budget-api-key \
   sangoisanga/actualbudget-backup:latest
 ```
 
@@ -253,7 +257,7 @@ If the backup fails while calling the Actual server API and the logs show a TLS 
 docker run --rm \
   --mount type=volume,source=actualbudget-rclone-data,target=/config/ \
   -e ACTUAL_BUDGET_URL='https://actual.example.com' \
-  -e ACTUAL_BUDGET_PASSWORD='' \
+  -e ACTUAL_BUDGET_API_KEY='' \
   -e ACTUAL_BUDGET_SYNC_ID='' \
   -e NODE_TLS_REJECT_UNAUTHORIZED=0 \
   sangoisanga/actualbudget-backup:latest backup

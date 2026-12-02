@@ -8,9 +8,9 @@ const argv = require('minimist')(process.argv.slice(2));
 const dataDir = argv.dataDir || '/tmp/actual-download';
 const destDir = argv.destDir || '/data/backup';
 const serverURL = argv.serverURL || 'http://localhost:5006';
-const password = argv.password || 'password';
 const syncIdList = (argv.syncIds || '').split(',');
-const e2ePasswords = (argv.e2ePasswords || '').split(',');
+const apiKeys = (process.env.ACTUAL_API_KEYS || '').split(',');
+const e2ePasswords = (process.env.ACTUAL_E2E_PASSWORDS || '').split(',');
 const now = argv.now || 'now';
 
 console.log("📥 Starting download from", serverURL);
@@ -21,7 +21,7 @@ function cleanDataDir() {
   fs.mkdirSync(dataDir, {recursive: true});
 }
 
-async function downloadBudget(syncId, e2ePassword) {
+async function downloadBudget(syncId, apiKey, e2ePassword) {
   const zipPath = path.join(destDir, `backup.${syncId}.${now}.zip`);
   let initialized = false;
   let downloaded = false;
@@ -32,7 +32,7 @@ async function downloadBudget(syncId, e2ePassword) {
   try {
     cleanDataDir();
 
-    await api.init({dataDir, serverURL, password});
+    await api.init({dataDir, serverURL, sessionToken: apiKey});
     initialized = true;
 
     await api.downloadBudget(syncId, e2ePassword ? {password: e2ePassword} : {});
@@ -77,8 +77,15 @@ async function main() {
     const syncId = syncIdList[i];
     if (!syncId) continue;
 
+    const apiKey = apiKeys[i];
+    if (!apiKey) {
+      console.error(`❌ Missing API key for ${syncId}`);
+      hasError = true;
+      continue;
+    }
+
     const e2ePassword = e2ePasswords[i] || null;
-    const downloaded = await downloadBudget(syncId, e2ePassword);
+    const downloaded = await downloadBudget(syncId, apiKey, e2ePassword);
 
     if (!downloaded) {
       hasError = true;

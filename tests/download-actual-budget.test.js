@@ -34,15 +34,10 @@ test('creates one zip per sync id with matching e2e passwords', () => {
   const dataDir = path.join(root, 'data');
   const destDir = path.join(root, 'backup');
 
-  const result = runDownloader([
-    '--syncIds=budget-one,budget-two',
-    '--e2ePasswords=secret-one,',
-    `--dataDir=${dataDir}`,
-    `--destDir=${destDir}`,
-    '--serverURL=https://actual.example.test',
-    '--password=server-password',
-    '--now=test',
-  ]);
+  const result = runDownloader(
+    ['--syncIds=budget-one,budget-two', `--dataDir=${dataDir}`, `--destDir=${destDir}`, '--serverURL=https://actual.example.test', '--now=test'],
+    {ACTUAL_API_KEYS: 'key-one,key-two', ACTUAL_E2E_PASSWORDS: 'secret-one,'},
+  );
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
 
@@ -53,11 +48,27 @@ test('creates one zip per sync id with matching e2e passwords', () => {
     syncId: 'budget-one',
     e2ePassword: 'secret-one',
     serverURL: 'https://actual.example.test',
-    password: 'server-password',
+    sessionToken: 'key-one',
   });
   assert.equal(second.syncId, 'budget-two');
   assert.equal(second.e2ePassword, null);
+  assert.equal(second.sessionToken, 'key-two');
   assert.deepEqual(fs.readdirSync(dataDir), []);
+});
+
+test('exits non-zero when a sync id has no API key', () => {
+  const root = makeTempDir();
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backup');
+
+  const result = runDownloader(
+    ['--syncIds=budget-one,budget-two', `--dataDir=${dataDir}`, `--destDir=${destDir}`, '--serverURL=https://actual.example.test', '--now=test'],
+    {ACTUAL_API_KEYS: 'key-one'},
+  );
+
+  assert.equal(result.status, 1, result.stderr || result.stdout);
+  assert.equal(fs.existsSync(path.join(destDir, 'backup.budget-one.test.zip')), true);
+  assert.equal(fs.existsSync(path.join(destDir, 'backup.budget-two.test.zip')), false);
 });
 
 test('exits non-zero when any budget download fails', () => {
@@ -66,18 +77,8 @@ test('exits non-zero when any budget download fails', () => {
   const destDir = path.join(root, 'backup');
 
   const result = runDownloader(
-    [
-      '--syncIds=bad-budget,good-budget',
-      '--e2ePasswords=bad-secret,good-secret',
-      `--dataDir=${dataDir}`,
-      `--destDir=${destDir}`,
-      '--serverURL=https://actual.example.test',
-      '--password=server-password',
-      '--now=test',
-    ],
-    {
-      ACTUAL_MOCK_FAIL_SYNC_ID: 'bad-budget',
-    },
+    ['--syncIds=bad-budget,good-budget', `--dataDir=${dataDir}`, `--destDir=${destDir}`, '--serverURL=https://actual.example.test', '--now=test'],
+    {ACTUAL_API_KEYS: 'bad-key,good-key', ACTUAL_E2E_PASSWORDS: 'bad-secret,good-secret', ACTUAL_MOCK_FAIL_SYNC_ID: 'bad-budget'},
   );
 
   assert.equal(result.status, 1, result.stderr || result.stdout);

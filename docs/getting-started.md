@@ -32,7 +32,7 @@ Next you need to tell the container how it's going to talk to your Actual server
 
 `ACTUAL_BUDGET_URL` - First, set the url of the Actual Server, including the protocol, (and the port if applicable) (NB: Do NOT add a trailing / to this. e.g. `ACTUAL_BUDGET_URL='https://actual.example.com'` will work, but `ACTUAL_BUDGET_URL='https://actual.example.com/'` will not)
 
-`ACTUAL_BUDGET_PASSWORD` - Second, you need to put the password for your budget.
+`ACTUAL_BUDGET_API_KEY` - Second, set an API key for your budget. To create one, open the budget in Actual and go to `Settings > General > Security > API keys`. Select `Add key` and copy the key. Actual shows it only once.
 
 `ACTUAL_BUDGET_SYNC_ID` - Finally, this identifies the budget on the server. To get this ID, open Actual in your web browser, and go to `Settings`. At the bottom, click `Show advanced settings`, and the `Sync ID` should be in the top section there.
 
@@ -46,7 +46,7 @@ Next you need to tell the container how it's going to talk to your Actual server
 
 `BACKUP_KEEP_FILES` - minimum number of backup files to keep per budget and remote when `BACKUP_KEEP_DAYS` cleanup is enabled. For example, set `BACKUP_KEEP_FILES: 3` with `BACKUP_KEEP_DAYS: 7` to keep at least 3 backups even if the job was stopped for multiple days.
 
-`ACTUAL_BUDGET_SYNC_ID_1` If you have multiple budgets to backup, you can add more sync IDs by using the `ACTUAL_BUDGET_SYNC_ID_1` environment variable to hold the second ID, and you can add as many of those as you want by incrementing the number `ACTUAL_BUDGET_SYNC_ID_2`, `ACTUAL_BUDGET_SYNC_ID_3`... etc.
+`ACTUAL_BUDGET_SYNC_ID_1` If you have multiple budgets to backup, you can add more sync IDs by using the `ACTUAL_BUDGET_SYNC_ID_1` environment variable to hold the second ID, and you can add as many of those as you want by incrementing the number `ACTUAL_BUDGET_SYNC_ID_2`, `ACTUAL_BUDGET_SYNC_ID_3`... etc. Each budget needs its own key in `ACTUAL_BUDGET_API_KEY_1`, `ACTUAL_BUDGET_API_KEY_2`, and so on.
 
 ## Testing
 
@@ -57,7 +57,7 @@ docker run --rm \
   --name actualbudget-backup-test \
   --mount type=volume,source=actualbudget-rclone-data,target=/config/ \
   -e ACTUAL_BUDGET_URL='https://actual.example.com' \
-  -e ACTUAL_BUDGET_PASSWORD='' \
+  -e ACTUAL_BUDGET_API_KEY='' \
   -e ACTUAL_BUDGET_SYNC_ID='' \
   sangoisanga/actualbudget-backup:latest backup
 ```
@@ -74,7 +74,7 @@ docker run -d \
   --name actualbudget-backup \
   --mount type=volume,source=actualbudget-rclone-data,target=/config/ \
   -e ACTUAL_BUDGET_URL='https://actual.example.com' \
-  -e ACTUAL_BUDGET_PASSWORD='' \
+  -e ACTUAL_BUDGET_API_KEY='' \
   -e ACTUAL_BUDGET_SYNC_ID='' \
   sangoisanga/actualbudget-backup:latest
 ```

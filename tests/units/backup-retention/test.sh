@@ -41,9 +41,10 @@ function start() {
         --mount "type=bind,source=${TEST_OUTPUT_DIR},target=${REMOTE_DIR}" \
         -e "RCLONE_REMOTE_DIR=${REMOTE_DIR}" \
         -e "ACTUAL_BUDGET_URL=https://actual.example.test" \
-        -e "ACTUAL_BUDGET_PASSWORD=server-password" \
         -e "ACTUAL_BUDGET_SYNC_ID=budget-one" \
         -e "ACTUAL_BUDGET_SYNC_ID_1=budget-two" \
+        -e "ACTUAL_BUDGET_API_KEY=key-one" \
+        -e "ACTUAL_BUDGET_API_KEY_1=key-two" \
         -e "BACKUP_FILE_SUFFIX=test" \
         -e "BACKUP_KEEP_DAYS=7" \
         -e "BACKUP_KEEP_FILES=3" \

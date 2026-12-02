@@ -404,15 +404,35 @@ function init_actual_e2e_list() {
     done
 }
 
+function init_actual_api_key_list() {
+    ACTUAL_BUDGET_API_KEY_LIST=()
+
+    local i=0
+    local ACTUAL_BUDGET_API_KEY_X_REFER
+
+    while true; do
+        ACTUAL_BUDGET_API_KEY_X_REFER="ACTUAL_BUDGET_API_KEY_${i}"
+        get_env "${ACTUAL_BUDGET_API_KEY_X_REFER}"
+
+        if [[ -z "${!ACTUAL_BUDGET_API_KEY_X_REFER}" ]]; then
+            break
+        fi
+
+        ACTUAL_BUDGET_API_KEY_LIST=(${ACTUAL_BUDGET_API_KEY_LIST[@]} ${!ACTUAL_BUDGET_API_KEY_X_REFER})
+
+        ((i++))
+    done
+
+    for ACTUAL_BUDGET_API_KEY_X in "${ACTUAL_BUDGET_API_KEY_LIST[@]}"; do
+        color yellow "ACTUAL_BUDGET_API_KEY: *****"
+    done
+}
+
 function init_actual_env() {
     # ACTUAL BUDGET
     get_env ACTUAL_BUDGET_URL
     ACTUAL_BUDGET_URL="${ACTUAL_BUDGET_URL:-"https://localhost:5006"}"
     color yellow "ACTUAL_BUDGET_URL: ${ACTUAL_BUDGET_URL}"
-
-    get_env ACTUAL_BUDGET_PASSWORD
-    ACTUAL_BUDGET_PASSWORD="${ACTUAL_BUDGET_PASSWORD:-""}"
-    color yellow "ACTUAL_BUDGET_PASSWORD: *****"
 
     get_env ACTUAL_BUDGET_SYNC_ID
 
@@ -424,6 +444,16 @@ function init_actual_env() {
     ACTUAL_BUDGET_SYNC_ID_0="${ACTUAL_BUDGET_SYNC_ID}"
 
     init_actual_sync_list
+
+    get_env ACTUAL_BUDGET_API_KEY
+    ACTUAL_BUDGET_API_KEY_0="${ACTUAL_BUDGET_API_KEY}"
+
+    init_actual_api_key_list
+
+    if [[ "${#ACTUAL_BUDGET_API_KEY_LIST[@]}" -ne "${#ACTUAL_BUDGET_SYNC_ID_LIST[@]}" ]]; then
+        color red "Set one ACTUAL_BUDGET_API_KEY_N for each ACTUAL_BUDGET_SYNC_ID_N"
+        return 1
+    fi
 
     get_env ACTUAL_BUDGET_E2E_PASSWORD
     ACTUAL_BUDGET_E2E_PASSWORD_0="${ACTUAL_BUDGET_E2E_PASSWORD}"
