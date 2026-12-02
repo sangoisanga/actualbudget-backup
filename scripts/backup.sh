@@ -127,6 +127,7 @@ function check_archive() {
 # Arguments:
 #     sync id
 #     e2e password (optional)
+#     session token (optional)
 ########################################
 function download_budget() {
     local SYNC_ID="$1"
@@ -146,7 +147,7 @@ function download_budget() {
         # pass secrets through the environment so they don't show up in `ps`
         if ACTUAL_SERVER_URL="${ACTUAL_BUDGET_URL}" \
             ACTUAL_PASSWORD="${ACTUAL_BUDGET_PASSWORD}" \
-            ACTUAL_SESSION_TOKEN="${ACTUAL_BUDGET_SESSION_TOKEN}" \
+            ACTUAL_SESSION_TOKEN="$3" \
             ACTUAL_ENCRYPTION_PASSWORD="$2" \
             timeout "${ACTUAL_TIMEOUT_SECONDS}" actual --data-dir "${DATA_DIR}" budgets download "${SYNC_ID}" > /dev/null; then
             break
@@ -232,7 +233,7 @@ function backup() {
     local i
     for i in "${!ACTUAL_BUDGET_SYNC_ID_LIST[@]}"
     do
-        if ! download_budget "${ACTUAL_BUDGET_SYNC_ID_LIST[$i]}" "${ACTUAL_BUDGET_E2E_PASSWORD_LIST[$i]:-}"; then
+        if ! download_budget "${ACTUAL_BUDGET_SYNC_ID_LIST[$i]}" "${ACTUAL_BUDGET_E2E_PASSWORD_LIST[$i]:-}" "${ACTUAL_BUDGET_SESSION_TOKEN_LIST[$i]:-}"; then
             ((FAILED_COUNT++))
         fi
     done
