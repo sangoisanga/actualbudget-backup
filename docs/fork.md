@@ -10,6 +10,14 @@ With `BACKUP_KEEP_DAYS=7` and `BACKUP_KEEP_FILES=3`, backups older than 7 days a
 
 If a destination cannot be listed, no backups are deleted from it and a warning is sent.
 
+## Silent Telegram start and success messages
+
+For a `telegram://` URL in `NOTIFICATION_URLS`, start and success messages are sent with `notification=no`, so Telegram delivers them without a sound. Failure and warning messages keep the sound.
+
+To hear every message, set `notification=yes` in the URL, for example `telegram://<bot-token>@telegram?chats=<chat-id>&notification=yes`.
+
+To get start messages at all, set `NOTIFICATION_ON=start,success,failure`.
+
 ## Keeping in step with upstream
 
 The fork is a small stack of commits on top of upstream `main`. To take a new upstream release:

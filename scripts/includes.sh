@@ -361,11 +361,21 @@ function send_shoutrrr() {
 
     # one call per URL, so a failing service does not stop the others
     local URL
+    local SEND_URL
     local OUTPUT
     local SECRET
     for URL in "${NOTIFICATION_URL_LIST[@]}"
     do
-        if OUTPUT="$(shoutrrr send -u "${URL}" -t "${ICON} $2" -m "$3" 2>&1)"; then
+        SEND_URL="${URL}"
+        if [[ "${URL}" == telegram://* && "${URL,,}" != *notification=* && "$1" =~ ^(start|success)$ ]]; then
+            if [[ "${URL}" == *\?* ]]; then
+                SEND_URL+="&notification=no"
+            else
+                SEND_URL+="?notification=no"
+            fi
+        fi
+
+        if OUTPUT="$(shoutrrr send -u "${SEND_URL}" -t "${ICON} $2" -m "$3" 2>&1)"; then
             color blue "${URL%%:*} $1 notification has been sent successfully"
         else
             # never print the credentials (user:token@) of the URL

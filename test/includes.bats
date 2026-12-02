@@ -61,6 +61,17 @@ setup() {
     [[ "$result" != *"SECRETTOKEN"* ]]
 }
 
+@test "send_shoutrrr silences Telegram start and success unless the URL sets notification" {
+    shoutrrr() { echo "$3" >> "${BATS_TEST_TMPDIR}/urls"; }
+    NOTIFICATION_URL_LIST=("telegram://t@telegram?chats=1" "telegram://t@telegram?chats=2&Notification=yes" "generic://a")
+    NOTIFICATION_ON="start,success,failure"
+    send_shoutrrr success "subject" "content" > /dev/null
+    [[ "$(cat "${BATS_TEST_TMPDIR}/urls")" == $'telegram://t@telegram?chats=1&notification=no\ntelegram://t@telegram?chats=2&Notification=yes\ngeneric://a' ]]
+    rm "${BATS_TEST_TMPDIR}/urls"
+    send_shoutrrr failure "subject" "content" > /dev/null
+    [[ "$(cat "${BATS_TEST_TMPDIR}/urls")" != *"notification=no"* ]]
+}
+
 @test "init_env_notification drops invalid URLs" {
     shoutrrr() { [[ "$3" != bad* ]]; }
     export NOTIFICATION_URLS="generic://a
