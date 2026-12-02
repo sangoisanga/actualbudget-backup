@@ -128,6 +128,13 @@ ENV
     [[ "$output" == *"BACKUP_KEEP_DAYS must be a number"* ]]
 }
 
+@test "init_env fails with a non-numeric BACKUP_KEEP_FILES" {
+    export BACKUP_KEEP_FILES="-1"
+    run init_env
+    [[ "$status" -eq 1 ]]
+    [[ "$output" == *"BACKUP_KEEP_FILES must be a number"* ]]
+}
+
 @test "check_rclone_connection fails when any remote is not configured" {
     rclone() {
         case "$1" in
@@ -293,18 +300,42 @@ ENV
 }
 
 @test "clear_history deletes only old backups and warns when that fails" {
-    eval "$(sed -n '/^function clear_history/,/^}/p' "$BATS_TEST_DIRNAME/../scripts/backup.sh")"
+    eval "$(sed -n '/^function list_newest_backups/,/^}/p;/^function clear_history/,/^}/p' "$BATS_TEST_DIRNAME/../scripts/backup.sh")"
     rclone() { echo "rclone $*"; [[ "$2" != bad:* ]]; }
     send_notification() { echo "notify $1: $2"; }
-    FAILED_COUNT=0 BACKUP_KEEP_DAYS=7 RCLONE_GLOBAL_FLAG=""
+    FAILED_COUNT=0 BACKUP_KEEP_DAYS=7 BACKUP_KEEP_FILES=0 RCLONE_GLOBAL_FLAG=""
     RCLONE_REMOTE_LIST=("good:/b" "bad:/b")
     result=$(clear_history)
-    [[ "$result" == *"rclone delete good:/b --max-depth 1 --include backup.*.{zip,7z,tar} --min-age 7d -v"* ]]
+    [[ "$result" == *"rclone delete good:/b --max-depth 1 --filter + backup.*.{zip,7z,tar} --filter - * --min-age 7d -v"* ]]
     [[ "$result" == *"notify warning: Old backups could not be deleted from: bad:/b."* ]]
     [[ "$result" != *"from: good"* ]]
 
     FAILED_COUNT=1
     [[ "$(clear_history)" != *"rclone delete"* ]]
+}
+
+@test "clear_history keeps the newest BACKUP_KEEP_FILES backups of each budget" {
+    eval "$(sed -n '/^function list_newest_backups/,/^}/p;/^function clear_history/,/^}/p' "$BATS_TEST_DIRNAME/../scripts/backup.sh")"
+    rclone() {
+        case "$1 $2" in
+            "lsf good:/b")
+                if [[ "$7" == backup.a.* ]]; then
+                    printf '%s\n' "2026-01-01 00:00:00|backup.a.1.zip" "2026-03-01 00:00:00|backup.a.3.zip" "2026-02-01 00:00:00|backup.a.2.zip"
+                fi
+                ;;
+            "lsf bad:/b") return 1 ;;
+            *) echo "rclone $*" ;;
+        esac
+    }
+    send_notification() { echo "notify $1: $2"; }
+    FAILED_COUNT=0 BACKUP_KEEP_DAYS=7 BACKUP_KEEP_FILES=2 RCLONE_GLOBAL_FLAG=""
+    ACTUAL_BUDGET_SYNC_ID_LIST=("a" "b")
+    RCLONE_REMOTE_LIST=("good:/b" "bad:/b")
+    result=$(clear_history)
+    [[ "$result" == *"rclone delete good:/b --max-depth 1 --filter - /backup.a.3.zip --filter - /backup.a.2.zip --filter + backup.*.{zip,7z,tar}"* ]]
+    [[ "$result" != *"/backup.a.1.zip"* ]]
+    [[ "$result" != *"rclone delete bad:/b"* ]]
+    [[ "$result" == *"notify warning: Old backups could not be deleted from: bad:/b."* ]]
 }
 
 ########################################
