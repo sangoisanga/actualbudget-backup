@@ -564,7 +564,7 @@ function unexport_secrets() {
 
     for VAR in $(compgen -e)
     do
-        if [[ "${VAR}" =~ ^(DOTENV_.*|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SESSION_TOKEN|ACTUAL_SESSION_TOKEN|ACTUAL_BUDGET_E2E_PASSWORD.*|ZIP_PASSWORD|NOTIFICATION_URLS|PING_URL.*)$ ]]; then
+        if [[ "${VAR}" =~ ^(DOTENV_.*|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SESSION_TOKEN.*|ACTUAL_SESSION_TOKEN|ACTUAL_BUDGET_E2E_PASSWORD.*|ZIP_PASSWORD|NOTIFICATION_URLS|PING_URL.*)$ ]]; then
             # shellcheck disable=SC2163 # un-exports the variable named in VAR
             export -n "${VAR}"
         fi
@@ -656,6 +656,26 @@ function init_actual_e2e_list(){
     fi
 }
 
+function init_actual_session_token_list() {
+    ACTUAL_BUDGET_SESSION_TOKEN_LIST=()
+
+    local i
+    local ACTUAL_BUDGET_SESSION_TOKEN_X_REFER
+
+    for i in "${!ACTUAL_BUDGET_SYNC_ID_LIST[@]}"
+    do
+        ACTUAL_BUDGET_SESSION_TOKEN_X_REFER="ACTUAL_BUDGET_SESSION_TOKEN_${i}"
+        get_env "${ACTUAL_BUDGET_SESSION_TOKEN_X_REFER}"
+
+        ACTUAL_BUDGET_SESSION_TOKEN_LIST+=("${!ACTUAL_BUDGET_SESSION_TOKEN_X_REFER:-${ACTUAL_BUDGET_SESSION_TOKEN}}")
+
+        if [[ -z "${ACTUAL_BUDGET_PASSWORD}" && -z "${ACTUAL_BUDGET_SESSION_TOKEN_LIST[$i]}" ]]; then
+            color red "Set ACTUAL_BUDGET_PASSWORD or ACTUAL_BUDGET_SESSION_TOKEN_${i} for ${ACTUAL_BUDGET_SYNC_ID_LIST[$i]}"
+            exit 1
+        fi
+    done
+}
+
 function init_actual_env(){
     # ACTUAL BUDGET
     get_env ACTUAL_BUDGET_URL
@@ -695,6 +715,7 @@ function init_actual_env(){
     ACTUAL_BUDGET_E2E_PASSWORD_0="${ACTUAL_BUDGET_E2E_PASSWORD}"
 
     init_actual_e2e_list
+    init_actual_session_token_list
 
     get_env ACTUAL_API_VERSION
     if [[ -n "${ACTUAL_API_VERSION}" ]]; then

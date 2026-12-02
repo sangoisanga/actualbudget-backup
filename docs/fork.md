@@ -2,6 +2,23 @@
 
 This fork, [sangoisanga/actualbudget-backup](https://github.com/sangoisanga/actualbudget-backup), adds these settings to [rodriguestiago0/actualbudget-backup](https://github.com/rodriguestiago0/actualbudget-backup). Its image is `ghcr.io/sangoisanga/actualbudget-backup` on the GitHub Container Registry.
 
+## `ACTUAL_BUDGET_SESSION_TOKEN_N`
+
+A session token for `ACTUAL_BUDGET_SYNC_ID_N`. It is used in place of the password for that budget only. An API key works here: open the budget in Actual, go to Settings → General → Security → API keys, and create one. A key works for one budget only, so set one per budget.
+
+A budget with no numbered token uses `ACTUAL_BUDGET_SESSION_TOKEN`, then `ACTUAL_BUDGET_PASSWORD`. The backup does not start when a budget has neither a token nor a password.
+
+```yaml
+environment:
+  ACTUAL_BUDGET_URL: 'https://actual.example.com'
+  ACTUAL_BUDGET_SYNC_ID: 'first-sync-id'
+  ACTUAL_BUDGET_SESSION_TOKEN: 'api-key-of-the-first-budget'
+  ACTUAL_BUDGET_SYNC_ID_1: 'second-sync-id'
+  ACTUAL_BUDGET_SESSION_TOKEN_1: 'api-key-of-the-second-budget'
+```
+
+The `_FILE` form works too, for example `ACTUAL_BUDGET_SESSION_TOKEN_1_FILE=/run/secrets/second-api-key`.
+
 ## `BACKUP_KEEP_FILES`
 
 The number of newest backups of each budget to keep on each destination, even when `BACKUP_KEEP_DAYS` would delete them. Default `0`, no minimum.
