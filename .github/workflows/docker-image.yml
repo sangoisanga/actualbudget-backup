@@ -17,13 +17,13 @@ concurrency:
 
 jobs:
   build:
-    name: Push Docker image to Docker Hub
+    name: Push Docker image to GHCR
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
     permissions:
       contents: read
-      packages: read
+      packages: write
       attestations: write
       id-token: write
 
@@ -50,13 +50,7 @@ jobs:
       - name: Setup Docker buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Log into registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Log into GHCR for the build cache
+      - name: Log into GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -76,7 +70,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: rodriguestiago0/actualbudget-backup
+          images: ghcr.io/sangoisanga/actualbudget-backup
           # v1.2.3, plus v1.2, v1 and latest that follow the newest release
           tags: |
             type=raw,value=${{ env.TAG }}
@@ -101,12 +95,12 @@ jobs:
           sbom: true
           # Reads the cache main's CI build wrote for this commit; doesn't
           # write it, so publishing an older tag can't overwrite main's
-          cache-from: type=registry,ref=ghcr.io/rodriguestiago0/actualbudget-backup:buildcache
+          cache-from: type=registry,ref=ghcr.io/sangoisanga/actualbudget-backup:buildcache
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: index.docker.io/rodriguestiago0/actualbudget-backup
+          subject-name: ghcr.io/sangoisanga/actualbudget-backup
           subject-digest: ${{ steps.build-and-push.outputs.digest }}
           push-to-registry: true
 

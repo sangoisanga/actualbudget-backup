@@ -86,7 +86,7 @@ jobs:
       ALL_PLATFORMS: ${{ (github.event_name == 'push' && needs.changes.outputs.image == 'true') || github.event.pull_request.user.login == 'dependabot[bot]' }}
       # Registry cache: unlike the GHA cache it is not evicted after 7 days
       # unused, and PRs can read what main wrote
-      CACHE_REF: ghcr.io/rodriguestiago0/actualbudget-backup:buildcache
+      CACHE_REF: ghcr.io/sangoisanga/actualbudget-backup:buildcache
 
     steps:
       - name: Checkout
