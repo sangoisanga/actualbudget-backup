@@ -43,9 +43,13 @@ The fork is a small stack of commits on top of upstream `main`. To take a new up
 git fetch upstream
 git checkout main
 git tag "archive/main-$(date +%Y%m%d)" main
+OLD_BASE="$(git merge-base main upstream/main)"
 git rebase upstream/main
-git range-diff "upstream/main@{1}..archive/main-$(date +%Y%m%d)" upstream/main..main
+git range-diff "${OLD_BASE}..archive/main-$(date +%Y%m%d)" upstream/main..main
+git push origin "archive/main-$(date +%Y%m%d)"
 git push --force-with-lease origin main
 ```
 
 Run the bats tests in Ubuntu before the push, as CI does. If upstream accepts a fork commit, drop it during the rebase.
+
+The release job counts from the highest `v*` tag on this repo, even when `main` no longer contains it after a rebase. Fork commits that the rebase only moved are not released again. Never push upstream's `v*` tags to this repo, because the release job would count from them.

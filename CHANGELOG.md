@@ -16,6 +16,10 @@ Changes this fork adds to upstream. Upstream changes are in its [releases](https
 - The fork is now a patch stack on upstream 4eef27a. The old fork history is in the tag `archive/fork-2026-12-02`.
 - Images publish to `ghcr.io/sangoisanga/actualbudget-backup` only. Docker Hub is no longer used.
 
+### Fixed
+
+- The release job finds the last release after a rebase of the fork stack, so it no longer tries to create an existing tag.
+
 ### Migration
 
 1. Rename `ACTUAL_BUDGET_API_KEY` to `ACTUAL_BUDGET_SESSION_TOKEN`, and `ACTUAL_BUDGET_API_KEY_N` to `ACTUAL_BUDGET_SESSION_TOKEN_N`.

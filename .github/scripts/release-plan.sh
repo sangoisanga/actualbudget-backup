@@ -35,10 +35,11 @@ function cli_minor() {
         jq -r '.packages["node_modules/@actual-app/cli"].version // empty' | cut -d. -f1-2
 }
 
-LATEST_TAG="$(git describe --tags --abbrev=0 2> /dev/null || echo "v0.0.0")"
-RANGE="${LATEST_TAG}..HEAD"
-if [[ "${LATEST_TAG}" == "v0.0.0" ]]; then
-    RANGE="HEAD"
+LATEST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -1)"
+LATEST_TAG="${LATEST_TAG:-v0.0.0}"
+RANGE=("HEAD")
+if [[ "${LATEST_TAG}" != "v0.0.0" ]]; then
+    RANGE=("--cherry-pick" "--right-only" "${LATEST_TAG}...HEAD")
 fi
 echo "Latest tag: ${LATEST_TAG}" >&2
 
@@ -47,7 +48,7 @@ RELEASE=false
 BUMP="patch"
 : > "${NOTES}"
 
-for COMMIT in $(git rev-list --first-parent "${RANGE}"); do
+for COMMIT in $(git rev-list --first-parent "${RANGE[@]}"); do
     MSG="$(git log -1 --format=%B "${COMMIT}")"
     SUBJECT="$(git log -1 --format=%s "${COMMIT}")"
     # a merge commit's subject is "Merge pull request #N from ...", its body
