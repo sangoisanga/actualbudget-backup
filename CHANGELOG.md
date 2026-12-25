@@ -15,6 +15,7 @@ Changes this fork adds to upstream. Upstream changes are in its [releases](https
 
 - The fork is now a patch stack on upstream 4eef27a. The old fork history is in the tag `archive/fork-2026-12-02`.
 - Images publish to `ghcr.io/sangoisanga/actualbudget-backup` only. Docker Hub is no longer used.
+- The image runs on Node 26, up from Node 24, and on Shoutrrr 0.28.0. This fixes the CVEs a scanner found in the base image.
 
 ### Fixed
 
