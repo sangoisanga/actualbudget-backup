@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.27.1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
 
-FROM rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466 AS base
+FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS base
 
 # better-sqlite3 is the only native module, and it has no prebuilt binary for
 # 32-bit ARM, where compiling it under QEMU takes about half an hour. Its
@@ -52,12 +52,12 @@ COPY --from=sqlite /out/ /app/node_modules/better-sqlite3/build/Release/
 # Runs on the build platform; it only downloads and verifies the binary.
 # The checksums are pinned here rather than read from the release, so a
 # replaced release asset fails the build. update-shoutrrr.yml updates them.
-FROM --platform=$BUILDPLATFORM rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466 AS shoutrrr
+FROM --platform=$BUILDPLATFORM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS shoutrrr
 
-ARG SHOUTRRR_VERSION="0.25.1"
-ARG SHOUTRRR_SHA256_AMD64="4b8fe2c8f015cf167d5b1f8c4d7e820529cda89f3c531b2a0b548e0dac2855bf"
-ARG SHOUTRRR_SHA256_ARM64V8="c74791c7efa817d4ed201ab6584e8419c368d03e416d67f0a82e06fc055fd3aa"
-ARG SHOUTRRR_SHA256_ARMHF="d4ca3eac2bc228fa6ffd7616ba7b4ad7cccd767d7e0f35efb4831ac48e6e81af"
+ARG SHOUTRRR_VERSION="0.28.0"
+ARG SHOUTRRR_SHA256_AMD64="acb71f616a2a94e3967f0f1924baac914c2527e65e95885038d297535e366ce8"
+ARG SHOUTRRR_SHA256_ARM64V8="1f84d2e5161c2e86a9b69d7bb73b457254d57d947fec46aea0e0007febea52f8"
+ARG SHOUTRRR_SHA256_ARMHF="11895b619c61f549adc3331a1fdbf2be5a82a5f7a06eb559fec4197185505c38"
 ARG TARGETARCH
 
 RUN case "${TARGETARCH}" in \
@@ -87,6 +87,7 @@ ENV LOCALTIME_FILE="/tmp/localtime" \
   PATH="/app/node_modules/.bin:${PATH}"
 
 RUN apk add --no-cache bash grep supercronic 7zip nodejs tzdata curl su-exec \
+  && apk upgrade --no-cache \
   && ln -sf "${LOCALTIME_FILE}" /etc/localtime
 
 COPY --from=cli /app/node_modules /app/node_modules
