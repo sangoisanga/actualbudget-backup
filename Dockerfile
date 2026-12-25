@@ -107,6 +107,6 @@ COPY --chmod=755 scripts/*.sh /app/
 
 # unhealthy while the last backup failed or one is overdue, see
 # scripts/healthcheck.sh
-HEALTHCHECK --interval=5m --timeout=10s CMD ["/app/healthcheck.sh"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s CMD ["/app/healthcheck.sh"]
 
 ENTRYPOINT ["/app/entrypoint.sh"]
